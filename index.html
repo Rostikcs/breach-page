@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYSTEM BREACH</title>
+<style>
+  html, body {
+    margin: 0; min-height: 100%;
+    background: #05070a;
+    color: #00ff66;
+    font-family: "Courier New", monospace;
+    font-size: 15px;
+  }
+  #wrap { padding: 24px; max-width: 900px; margin: 0 auto; }
+  h1 {
+    color: #ff2b2b;
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    text-align: center;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.35; } }
+  .box {
+    border: 1px solid #00ff66;
+    padding: 14px 18px;
+    margin: 18px 0;
+    background: #060d08;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .label { color: #7fffaf; }
+  .val { color: #ffffff; }
+  .warn { color: #ffcc00; }
+  .red { color: #ff2b2b; font-weight: bold; }
+  #log { height: 160px; overflow: hidden; }
+  .cursor::after { content: "_"; animation: blink 1s steps(2) infinite; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>!! SYSTEM BREACHED !!</h1>
+
+  <div class="box" id="log"></div>
+
+  <div class="box">
+<span class="label">IP-адрес:</span> <span class="val" id="ip">определяется...</span>
+<span class="label">User-Agent:</span> <span class="val" id="ua"></span>
+<span class="label">Платформа:</span> <span class="val" id="plat"></span>
+<span class="label">Язык:</span> <span class="val" id="lang"></span>
+<span class="label">Часовой пояс:</span> <span class="val" id="tz"></span>
+<span class="label">Экран:</span> <span class="val" id="screen"></span>
+<span class="label">Окно:</span> <span class="val" id="win"></span>
+<span class="label">Ядер CPU:</span> <span class="val" id="cores"></span>
+<span class="label">Память:</span> <span class="val" id="mem"></span>
+<span class="label">Сеть:</span> <span class="val" id="net"></span>
+<span class="label">Куки включены:</span> <span class="val" id="cookie"></span>
+  </div>
+
+  <div class="box">
+<span class="red">ВНИМАНИЕ:</span> <span class="warn">устройство идентифицировано.</span>
+<span class="warn">Данные переданы в центр мониторинга.</span>
+<span class="warn">Не закрывайте страницу. Ожидайте оператора.</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var lines = [
+    "[*] установка соединения...",
+    "[*] обход периметра... ok",
+    "[*] чтение идентификаторов браузера...",
+    "[*] сбор телеметрии...",
+    "[!] устройство найдено",
+    "[!] сессия активна",
+    "[!] передача данных... 100%",
+    "[!] ожидание оператора..."
+  ];
+  var log = document.getElementById("log");
+  var i = 0;
+  function tick() {
+    if (i < lines.length) {
+      log.textContent += lines[i] + "\n";
+      i++;
+      setTimeout(tick, 550);
+    } else {
+      log.textContent += "\n> _";
+    }
+  }
+  tick();
+
+  var ua = navigator.userAgent;
+  document.getElementById("ua").textContent = ua;
+  document.getElementById("plat").textContent = navigator.platform || "n/a";
+  document.getElementById("lang").textContent = (navigator.languages || [navigator.language]).join(", ");
+  document.getElementById("tz").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "n/a";
+  document.getElementById("screen").textContent = screen.width + "x" + screen.height + " @" + (window.devicePixelRatio || 1) + "x";
+  document.getElementById("win").textContent = window.innerWidth + "x" + window.innerHeight;
+  document.getElementById("cores").textContent = navigator.hardwareConcurrency || "n/a";
+  document.getElementById("mem").textContent = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "n/a";
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  document.getElementById("net").textContent = conn ? (conn.effectiveType + " / " + conn.downlink + " Mbps") : "n/a";
+  document.getElementById("cookie").textContent = navigator.cookieEnabled ? "да" : "нет";
+
+  fetch("https://api.ipify.org?format=json")
+    .then(function (r) { return r.json(); })
+    .then(function (d) { document.getElementById("ip").textContent = d.ip; })
+    .catch(function () { document.getElementById("ip").textContent = "скрыт / недоступен"; });
+})();
+</script>
+</body>
+</html>
